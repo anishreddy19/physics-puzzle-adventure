@@ -3,6 +3,7 @@ using UnityEngine;
 public sealed partial class Facility
 {
     Rigidbody metal,ball;
+    BoxCollider carrierBox, plateBox;
     Transform arc,plate,emitter,receiver,pump,water,bridge,impact,weight,fixedWeight,console,escapePlatform,escapeBeam;
     readonly Transform[] mirrors=new Transform[3],rafts=new Transform[3],sockets=new Transform[4];
     readonly LineRenderer[] rays=new LineRenderer[4];
@@ -25,6 +26,10 @@ public sealed partial class Facility
         metal=Body(Part(rooms[0],"Magnetic carrier",PrimitiveType.Cube,metalOrigin,Vector3.one*1.1f,"Iris"),2);
         metal.constraints=RigidbodyConstraints.FreezeRotation;
         plate=rooms[0].Find("Magnetic plate");
+        carrierBox=metal.GetComponent<BoxCollider>();
+        plateBox=plate.GetComponent<BoxCollider>();
+        // The raised lip would stop the rotation-locked carrier before it can dock.
+        Physics.IgnoreCollision(carrierBox,plateBox);
         arc=Cube(0,"Travelling discharge",0,.68f,1,.48f,1.35f,.48f,"Amber",false);
         emitter=Cube(1,"Emitter",-6,1.2f,-4,.6f,.65f,.6f,"Slate");
         Vector3[] points={new Vector3(2,1.2f,-4),new Vector3(2,1.2f,1),new Vector3(5,1.2f,1)};
@@ -65,10 +70,7 @@ public sealed partial class Facility
     {
         arc.localPosition=new Vector3(Mathf.Sin(Time.time*1.35f+variantPhase)*5,.68f,1);
         if(Near(arc,1.1f))Hurt(9);
-        if(!solved[0]&&Vector3.Distance(metal.position,plate.position)<1.28f){
-            solved[0]=true;metal.isKinematic=true;audioSource.PlayOneShot(chime);
-        }
-        if(metal.position.y< -2)ResetMetal();
+        if(!solved[0] && metal.position.y< -2)ResetMetal();
         if(zone==0 && !solved[0] && Input.GetKeyDown(KeyCode.T)) ResetMetal();
         LaserTick();FloodTick();BalanceTick();
     }
@@ -78,7 +80,20 @@ public sealed partial class Facility
     }
     void FixedUpdate()
     {
-        if(!metal||solved[0]||zone!=0||ending!=null)return;
+        if(!metal||solved[0]||ending!=null)return;
+        Bounds pad=plateBox.bounds, cube=carrierBox.bounds;
+        // Both boxes are axis-aligned. Require the whole footprint on the pad.
+        if(cube.min.x>=pad.min.x && cube.max.x<=pad.max.x &&
+           cube.min.z>=pad.min.z && cube.max.z<=pad.max.z &&
+           cube.min.y>=pad.min.y-.05f && cube.min.y<=pad.max.y+.05f){
+            metal.linearVelocity=Vector3.zero;
+            metal.isKinematic=true;
+            metal.position+=Vector3.up*(pad.max.y-cube.min.y);
+            solved[0]=true;
+            audioSource.PlayOneShot(chime);
+            return;
+        }
+        if(zone!=0)return;
         Vector3 offset=Pos-metal.position;
         if(offset.magnitude>10)return;
         float polarity=(Input.GetKey(KeyCode.Q)?1:0)-(Input.GetKey(KeyCode.R)?1:0);

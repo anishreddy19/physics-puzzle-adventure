@@ -22,6 +22,15 @@ public sealed class DeliveryHatch : MonoBehaviour
     private bool unlocked;
     void Awake(){Run=this;player=FindFirstObjectByType<CharacterController>();openPosition=hatch.position+new Vector3(3.4f,.55f,0);for(int i=0;i<safe.Length;i++) safe[i]=player.transform.position;}
     public void Timeout(){if(!Finished)result="Time expired";}
+    private void EnterBranch(int number)
+    {
+        if (number == currentBranch) return;
+        currentBranch = number;
+        if (number == 0) return;
+        int index = number - 1;
+        branchHealth[index] = 100f;
+        nextBranchHit[index] = 0f;
+    }
     void Update()
     {
         if(Finished)
@@ -30,14 +39,15 @@ public sealed class DeliveryHatch : MonoBehaviour
             if(Input.GetKeyDown(KeyCode.R)) Restart();
             return;
         }
-        currentBranch = 0;
+        bool inBranch = false;
         Gravity=16;Jump=unlocked?9:2;Speed=1;zone="Hub";
         Vector3 pos=player.transform.position;
         foreach(var route in TurnRoomLayout.Routes)
         {
             var p=route.transform.InverseTransformPoint(pos);
             if(p.x<5 || Mathf.Abs(p.z)>15 || Mathf.Abs(p.z)>p.x*.65f)continue;
-            currentBranch = route.Number;
+            inBranch = true;
+            EnterBranch(route.Number);
             int branch = currentBranch - 1;
             health = branchHealth[branch];
             bool low=route.Low(p.x);
@@ -79,6 +89,7 @@ public sealed class DeliveryHatch : MonoBehaviour
             branchHealth[branch] = Mathf.Max(0f, health);
             break;
         }
+        if(!inBranch) EnterBranch(0);
         if(health<=0){health=0;result="Health depleted";return;}
         if(!unlocked){unlocked=true;foreach(var slot in slots)unlocked &= slot.IsDelivered;}
         if(unlocked){hatch.position=Vector3.MoveTowards(hatch.position,openPosition,3*Time.deltaTime);

@@ -9,7 +9,8 @@ public sealed class Level4LaserRoom : MonoBehaviour
         public Transform panel;
         public Vector3 center;
         public int angle;
-        public bool sliding;
+        public bool sliding, lockRequested;
+        public Transform mark;
     }
     class Circuit
     {
@@ -117,7 +118,8 @@ public sealed class Level4LaserRoom : MonoBehaviour
             {
                 Physics.IgnoreCollision(player, mirror.panel.GetComponent<Collider>());
                 Block("Travel rail",points[i]-Vector3.up*.94f,new Vector3(4,.1f,.36f),"Iris");
-                Block("Lock mark",points[i]+Vector3.up*1.12f,new Vector3(.35f,.2f,.35f),"Lime");
+                mirror.mark=Block("Lock mark",points[i]+Vector3.up*1.12f,new Vector3(.55f,.3f,.55f),"Lime",true);
+                Physics.IgnoreCollision(player, mirror.mark.GetComponent<Collider>());
             }
             else Block("Pivot",points[i]-Vector3.up*.91f,new Vector3(1,.18f,1),"Ceiling");
             mirror.angle=room==0?0:Random.Range(0,12)*15;
@@ -195,17 +197,11 @@ public sealed class Level4LaserRoom : MonoBehaviour
             if(circuit.complete)continue;
             foreach(var mirror in circuit.mirrors)
             {
-                if(hit.transform!=mirror.panel)continue;
+                if(hit.transform!=mirror.panel && hit.transform!=mirror.mark)continue;
                 if(mirror.sliding)
                 {
-                    bool aligned=Mathf.Abs(mirror.panel.position.x-mirror.center.x)<.58f;
-                    prompt=aligned?"E   Lock now":"Wait for the mirror to pass under the green mark";
-                    if(aligned && Input.GetKeyDown(KeyCode.E))
-                    {
-                        mirror.sliding=false;
-                        mirror.panel.position=mirror.center;
-                        Say("Locked. Rotate the mirror with E or Q.");
-                    }
+                    if(Input.GetKeyDown(KeyCode.E)) mirror.lockRequested=true;
+                    prompt=mirror.lockRequested?"Lock armed. Waiting for centre.":"E   Lock mirror on next pass";
                     return;
                 }
                 int turn=Input.GetKeyDown(KeyCode.E)?15:Input.GetKeyDown(KeyCode.Q)?-15:0;
@@ -321,10 +317,21 @@ public sealed class Level4LaserRoom : MonoBehaviour
         if(finished)return;
         elapsed+=Time.deltaTime;
         if(room==5 && boardPowered) MovePlatforms();
+        float offset=1.65f*Mathf.Sin(elapsed*1.35f);
         foreach(var circuit in circuits)
             foreach(var mirror in circuit.mirrors)
                 if(mirror.sliding)
-                    mirror.panel.position=mirror.center+Vector3.right*(1.65f*Mathf.Sin(elapsed*1.35f));
+                {
+                    float previous=mirror.panel.position.x-mirror.center.x;
+                    // A slow frame can skip the entire alignment window.
+                    if(mirror.lockRequested && (Mathf.Abs(offset)<.58f || previous*offset<=0))
+                    {
+                        mirror.sliding=false;
+                        mirror.panel.position=mirror.center;
+                        Say("Locked. Rotate with E or Q.");
+                    }
+                    else mirror.panel.position=mirror.center+Vector3.right*offset;
+                }
         Physics.SyncTransforms();
         if (boardPowered) Interact();
         else HandleBoard();
@@ -393,7 +400,7 @@ public sealed class Level4LaserRoom : MonoBehaviour
         for(int i=0;i<route.mirrors.Count;i++)
         {
             var mirror=route.mirrors[i];
-            if(mirror.sliding)return "Press E when the moving mirror is under the green mark.";
+            if(mirror.sliding)return mirror.lockRequested?"Lock armed. Waiting for centre.":"Aim at the green mark and tap E once.";
             Vector3 next=i+1<route.mirrors.Count ? route.mirrors[i+1].center : route.target.position;
             Vector3 outgoing=(next-mirror.center).normalized;
             Vector3 tangent=incoming+outgoing;
@@ -415,7 +422,7 @@ public sealed class Level4LaserRoom : MonoBehaviour
         if(room==5)return "Low gravity! Jump across all three violet platforms. Avoid the rotating beam.";
         foreach(var circuit in circuits)
             foreach(var mirror in circuit.mirrors)
-                if(mirror.sliding)return "Aim at the sliding mirror and press E under the green mark.";
+                if(mirror.sliding)return mirror.lockRequested?"Lock armed. Waiting for centre.":"Aim at the green mark or sliding mirror and tap E once.";
         if(room>=4)return "Connect amber and violet to matching blocks."+(room>=6?" Climb the stairs for violet.":"");
         return "Follow the beam from mirror to mirror until it reaches the gold block.";
     }

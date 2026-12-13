@@ -13,7 +13,7 @@ Use **WASD** and the mouse to move and look, **Space** to jump, and the on-scree
 
 ## Project files
 
-- [Project report PDF](docs/Project%20Report.pdf)
+- [Project report with team contributions (PDF)](Project_Report_with_Team_Contributions.pdf)
 - [Project report with clickable source links](docs/Project%20Report.md)
 - [Asset credits and package versions](ASSET%20INVENTORY.md)
 - [GameObject inventory](GameObjects.csv)

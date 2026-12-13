@@ -1,0 +1,31 @@
+PHYSICS PUZZLE ADVENTURE    /    SIX LEVELS
+
+Extract the entire ZIP. In Unity Hub, add the folder containing Assets, Packages and ProjectSettings. Use Unity 6000.5.8f1. Allow the first package import to finish.
+Open Assets/Scenes/LevelSelect.unity and press Play. The menu appears at runtime.
+Click a tile or press 1 to 6. Start at 1 for a full campaign.
+After winning, click Continue or press Enter. Level 6 returns to the menu.
+L returns to the menu and discards your current run. There is no saved progress.
+Use WASD, mouse and Space. Follow the prompts for each puzzle.
+
+LEVEL NOTES
+1   Wait between hammer strikes. Hide in side alcoves when climbing the ramp. A ball hit still restarts the stage immediately. The closing walls now hurt even at the centre when fully closed.
+2   The hub shows all four health bars. Each branch has independent health and pit recovery. Each delivery has 40 seconds. Avoid the glowing rows as they rise. Active fire costs 9 HP and spikes cost 12 HP per hit. Staying in contact can hurt again.
+3   Aim at a mirror. E and Q rotate it. Hold H for the next mirror setting. Connected green beams are safe.
+4   Hold H for a gravity board move or mirror angle. Use Q to select direction and E to launch on a board. F resets the board.
+5   Use T in Magnetics to reset the cube. A solved green optics beam is safe. Complete four chambers, then install the modules at the reactor and evacuate.
+6   Use the upward airflow before the sideways airflow. E releases the lift while you stand on it. After the freight lift and two shuttles, enter the relay wing. Activate relays in the indicated order. Wait on gray islands between teal spans. Each breaker also flips its neighbours. Make all five green and run to the exit in 16 seconds. Jump the orange strips.
+
+EDITOR CHECKS
+Open the selector and press Play. Use Tools > Campaign > Run four damage checks per level. This replaces the current run. Keep the Game view focused and leave movement keys alone. The check teleports to hazard sites and reloads the scenes. Normal random layout choices can change. Look for the final count in Console and inspect any red errors. Stop Play to interrupt.
+Coverage includes hammers and walls, the first trap in each branch, the first laser in both optics levels, the optics beam in Level 5, and the rotor and fan in Level 6. It checks partial health loss. It does not play through every puzzle or test ball deaths.
+
+MANUAL REGRESSION ROUTE
+Run the campaign from 1 to 6 with Enter. Try L mid-run, enter every tile separately, and test retry after death.
+1   Test four ball deaths in a row and check that the ramp restarts each time. Check the timer continues.
+2   Compare standing in active walls with passing when retracted. Test each 40 second timeout and the final hatch.
+3/4 Compare H with the actual receiver. Try a moving mirror and a checkpoint retry. Finish each final corridor.
+5   Try optics while jumping, ride the rafts, balance the span, and check the reactor timeout.
+6   Ride both platforms. Fall after the relays and verify checkpoint recovery. Let the escape time out and retry. Finish and return to the selector.
+
+VERIFICATION LIMIT
+C# compilation against Unity assemblies and offline math and layout checks passed. Unity licensing timed out and the editor crashed in the test environment before Play Mode. The included Play Mode checks and full runs remain unverified.

@@ -11,6 +11,8 @@ public sealed class FirstPersonMovement : MonoBehaviour
     private float pitch;
     private float verticalSpeed;
 
+    public void ResetFall() => verticalSpeed = 0f;
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -29,6 +31,8 @@ public sealed class FirstPersonMovement : MonoBehaviour
 
     private void Update()
     {
+        var run = DeliveryHatch.Run;
+        if (run && run.Finished) return;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             Cursor.lockState = CursorLockMode.None;
@@ -61,8 +65,12 @@ public sealed class FirstPersonMovement : MonoBehaviour
         if (controller.isGrounded && verticalSpeed < 0f)
             verticalSpeed = -2f;
 
-        verticalSpeed -= 9.81f * Time.deltaTime;
-        Vector3 velocity = direction * moveSpeed + Vector3.up * verticalSpeed;
-        controller.Move(velocity * Time.deltaTime);
+        float gravity = run ? run.Gravity : 9.81f;
+        if (run && controller.isGrounded && Input.GetKeyDown(KeyCode.Space))
+            verticalSpeed = Mathf.Sqrt(2f * gravity * run.Jump);
+        verticalSpeed -= gravity * Time.deltaTime;
+        Vector3 velocity = direction * moveSpeed * (run ? run.Speed : 1f) + Vector3.up * verticalSpeed;
+        var flags = controller.Move(velocity * Time.deltaTime);
+        if ((flags & CollisionFlags.Above) != 0) verticalSpeed = Mathf.Min(0, verticalSpeed);
     }
 }

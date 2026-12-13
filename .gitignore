@@ -5,11 +5,7 @@
 /[Uu]ser[Ss]ettings/
 /[Bb]uild/
 /[Bb]uilds/
-/[Mm]emoryCaptures/
 /.vs/
-/.vscode/
 *.csproj
 *.sln
-*.slnx
 *.user
-*.unitypackage

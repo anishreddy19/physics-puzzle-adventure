@@ -6,7 +6,25 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/LevelSelect.unity
+    guid: d3e5817b02ec435f948be4697ad02c6c
+  - enabled: 1
+    path: Assets/Level1/Scenes/Gauntlet.unity
+    guid: f283a804857ae3986ffca0bf2e9735e0
+  - enabled: 1
+    path: Assets/Scenes/level_2_updated.unity
+    guid: 6daf6fa40f6650bfadebc3d79bb24040
+  - enabled: 1
+    path: Assets/Level3/Scenes/Level3.unity
+    guid: 5c1e2afb5fa5e973f435d73a1f468e25
+  - enabled: 1
+    path: Assets/Level4/Scenes/Level4.unity
+    guid: fe0e74440a0146d25cf55e2bb5eb6628
+  - enabled: 1
+    path: Assets/Level5/Scenes/Quantum Reactor.unity
+    guid: 1246b928270203c5ba34196518fd82a2
+  - enabled: 1
+    path: Assets/Level6/Scenes/Break the Circuit.unity
+    guid: 90ab89163fb66e9cd1ad6a59b6a1424b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

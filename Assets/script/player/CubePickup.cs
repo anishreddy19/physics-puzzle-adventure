@@ -9,9 +9,11 @@ public sealed class CubePickup : MonoBehaviour
     private Rigidbody heldBody;
     private Vector3 previousPosition;
     private Quaternion previousRotation;
+    private float blockedUntil;
 
     private void Update()
     {
+        if (DeliveryHatch.Run && DeliveryHatch.Run.Finished) return;
         if (viewCamera == null || Cursor.lockState != CursorLockMode.Locked)
             return;
 
@@ -51,12 +53,24 @@ public sealed class CubePickup : MonoBehaviour
     {
         BoxCollider box = heldBody.GetComponent<BoxCollider>();
         Vector3 halfSize = Vector3.Scale(box.size * 0.5f, box.transform.lossyScale);
-        Vector3 center = box.transform.TransformPoint(box.center);
+        Vector3 center = heldBody.position + heldBody.rotation * Vector3.Scale(box.center, box.transform.lossyScale);
         if (Physics.CheckBox(center, halfSize, box.transform.rotation,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            blockedUntil = Time.time + 1.5f;
             return;
+        }
 
         Release();
+    }
+
+    private void OnGUI()
+    {
+        if (!heldBody || (DeliveryHatch.Run && DeliveryHatch.Run.Finished)) return;
+        string message = Time.time < blockedUntil
+            ? "Drop blocked. Aim above the slot and press E."
+            : "Carrying " + heldBody.name + "   /   E to drop";
+        GUI.Box(new Rect(10, Screen.height - 42, Screen.width - 20, 30), message);
     }
 
     private void OnDisable()
